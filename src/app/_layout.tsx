@@ -6,7 +6,7 @@ import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Colors, FONT_FILES } from "@/constants/theme";
-import { BankCtx, loadBank, type Bank } from "@/core/bank";
+import { BankCtx, SetBankCtx, loadBank, type Bank } from "@/core/bank";
 import { StoreProvider, useStore } from "@/core/store";
 import { useThemeName } from "@/hooks/use-theme";
 
@@ -33,19 +33,24 @@ function Shell() {
   }
 
   return (
-    <BankCtx.Provider value={bank}>
-      <StatusBar style={scheme === "dark" ? "light" : "dark"} />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: c.paper },
-        }}
-      >
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="settings" options={{ presentation: "modal" }} />
-        <Stack.Screen name="onboarding" options={{ presentation: "modal", gestureEnabled: false }} />
-      </Stack>
-    </BankCtx.Provider>
+    <SetBankCtx.Provider value={setBank}>
+      <BankCtx.Provider value={bank}>
+        <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: c.paper },
+          }}
+        >
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="settings" options={{ presentation: "modal" }} />
+          <Stack.Screen
+            name="onboarding"
+            options={{ presentation: "modal", gestureEnabled: false }}
+          />
+        </Stack>
+      </BankCtx.Provider>
+    </SetBankCtx.Provider>
   );
 }
 

@@ -5,8 +5,7 @@ import { F, FONT, S } from "@/constants/theme";
 import { usePalette } from "@/hooks/use-theme";
 import { Screen } from "@/components/screen";
 import { Btn, Chips, Muted, Rule } from "@/components/ui";
-import { useBank } from "@/core/bank";
-import { fetchBank } from "@/core/bank";
+import { fetchBank, useBank, useSetBank } from "@/core/bank";
 import { useStore } from "@/core/store";
 import { t, type Key } from "@/core/i18n";
 import { cancelReminder, scheduleReminder } from "@/core/notify";
@@ -38,6 +37,7 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
 
 export default function Settings() {
   const bank = useBank();
+  const setBank = useSetBank();
   const { store, setStore, reset } = useStore();
   const router = useRouter();
   // 설정을 주소로 바로 열면 뒤로 갈 곳이 없다. 그때는 홈으로 되돌린다.
@@ -80,6 +80,8 @@ export default function Settings() {
     setSyncing(true);
     setSyncMsg("");
     const res = await fetchBank(bank);
+    // 받아만 두고 다음 실행까지 기다리게 하지 않는다.
+    if (res.status === "updated") setBank(res.bank);
     setSyncing(false);
     setSyncMsg(
       res.status === "updated"

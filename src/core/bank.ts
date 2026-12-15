@@ -60,6 +60,10 @@ export async function loadBank(): Promise<Bank> {
   return BUNDLED;
 }
 
+/** 은행의 내용만 한 줄로 만든다. 날짜가 같아도 문장 하나가 바뀌면 달라진다. */
+const contentOf = (b: Pick<Bank, "categories" | "questions">): string =>
+  JSON.stringify([b.categories, b.questions]);
+
 export type FetchResult =
   | { status: "updated"; bank: Bank }
   | { status: "current" }
@@ -74,9 +78,8 @@ export async function fetchBank(current: Bank, timeoutMs = 8000): Promise<FetchR
     if (!res.ok) return { status: "failed" };
     const next = asBank(await res.json(), "network");
     if (!next) return { status: "failed" };
-    if (next.generatedAt && next.generatedAt <= current.generatedAt && next.count === current.count) {
-      return { status: "current" };
-    }
+    // 날짜와 개수로 견주면 개수가 그대로인 수정은 영영 못 받는다. 내용을 그대로 비교한다.
+    if (contentOf(next) === contentOf(current)) return { status: "current" };
     await AsyncStorage.setItem(CACHE_KEY, JSON.stringify(next));
     return { status: "updated", bank: next };
   } catch {
@@ -89,6 +92,11 @@ export async function fetchBank(current: Bank, timeoutMs = 8000): Promise<FetchR
 export const BankCtx = createContext<Bank>(BUNDLED);
 
 export const useBank = (): Bank => useContext(BankCtx);
+
+/** 새로 받은 은행을 앱을 다시 켜지 않고도 적용하기 위한 통로. */
+export const SetBankCtx = createContext<(bank: Bank) => void>(() => {});
+
+export const useSetBank = (): ((bank: Bank) => void) => useContext(SetBankCtx);
 
 export function categoryName(bank: Bank, id: string): Category | undefined {
   return bank.categories.find((c) => c.id === id);
